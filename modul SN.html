@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SN Monitoring System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #d32f2f;
+            --primary-dark: #b71c1c;
+            --primary-light: #ff6659;
+            --secondary-color: #f5f5f5;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            --accent-color: #ffab91;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --error-color: #f44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f9f9f9;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Navigation */
+        nav {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: var(--text-light);
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--text-light);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Login */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        }
+
+        .login-form {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-form h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-dark);
+            font-size: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .login-form input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.2);
+        }
+
+        .login-form button {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .login-form button:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Common Styles */
+        .page {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-top: 20px;
+        }
+
+        h1 {
+            color: var(--primary-dark);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-light);
+            font-size: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], input[type="file"], select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            transition: border 0.3s;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(211, 47, 47, 0.2);
+        }
+
+        button {
+            padding: 12px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error {
+            background: var(--error-color);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: var(--success-color);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .warning {
+            background: var(--warning-color);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        /* Tampilan 1 */
+        .docno-form {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        /* Tampilan 2 */
+        .master-info {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .master-info p {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .trace-rows {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .trace-row {
+            border: 1px solid #eee;
+            padding: 20px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .trace-row:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-3px);
+        }
+
+        .trace-row h3 {
+            margin-bottom: 12px;
+            color: var(--primary-dark);
+            font-size: 1.3rem;
+        }
+
+        .progress {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .input-group-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .input-group-row input {
+            flex: 1;
+        }
+
+        /* Tampilan 3 */
+        .search-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-result {
+            border: 1px solid #eee;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            background: #f9f9f9;
+        }
+
+        .search-result p {
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .delete-btn {
+            background: var(--error-color);
+        }
+
+        .delete-btn:hover {
+            background: #d32f2f;
+        }
+
+        /* Tampilan 4 */
+        .global-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-top: 5px solid var(--primary-color);
+            transition: transform 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-card h3 {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: #666;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .chart-card h3 {
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            text-align: center;
+            font-size: 1.4rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        /* Tampilan 5 - Admin Data Management */
+        .import-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .import-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .data-preview {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            border-radius: 5px;
+            transition: width 0.5s;
+        }
+
+        /* Tampilan Cetak */
+        .print-section {
+            margin-top: 20px;
+        }
+
+        .print-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .print-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .print-table th, .print-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .print-table th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .global-metrics {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-group-row {
+                flex-direction: column;
+            }
+            
+            .nav-links {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .trace-rows {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Icons */
+        .icon {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        .icon-dashboard { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>'); }
+        .icon-doc { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>'); }
+        .icon-admin { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>'); }
+        .icon-monitoring { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>'); }
+        .icon-print { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>'); }
+
+        /* Styles untuk print */
+        @media print {
+            nav, .print-actions, .no-print {
+                display: none !important;
+            }
+            
+            .page {
+                box-shadow: none;
+                margin: 0;
+                padding: 10px;
+            }
+            
+            .print-table {
+                width: 100%;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav id="navigation" style="display: none;">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="icon icon-dashboard"></span>
+                SN Monitoring System
+            </div>
+            <div class="nav-links">
+                <a href="#" class="nav-link" data-page="tampilan1">
+                    <span class="icon icon-doc"></span>
+                    Input DOC
+                </a>
+                <a href="#" class="nav-link" data-page="tampilan4">
+                    <span class="icon icon-monitoring"></span>
+                    Monitoring
+                </a>
+                <a href="#" class="nav-link admin-only" data-page="tampilan5" style="display: none;">
+                    <span class="icon icon-admin"></span>
+                    Data Management
+                </a>
+                <a href="#" class="nav-link admin-only" data-page="tampilan3" style="display: none;">
+                    <span class="icon icon-admin"></span>
+                    Admin SN
+                </a>
+                <a href="#" class="nav-link" data-page="tampilan6">
+                    <span class="icon icon-print"></span>
+                    Cetak SN
+                </a>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="loginScreen" class="login-container">
+            <div class="login-form">
+                <h2>SN Monitoring System</h2>
+                <div id="loginError" class="error" style="display: none;"></div>
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Masukkan username">
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Masukkan password">
+                </div>
+                <button id="loginBtn">Login</button>
+                <div style="margin-top: 25px; text-align: center; font-size: 0.9rem; color: #7f8c8d;">
+                    <p><strong>Demo Login:</strong></p>
+                    <p>Admin: admin / admin123</p>
+                    <p>Operator: operator / operator123</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tampilan 1: Input DOC NO -->
+        <div id="tampilan1" class="page" style="display: none;">
+            <h1>Pilih Dokumen</h1>
+            <div id="tampilan1Error" class="error" style="display: none;"></div>
+            <div class="card">
+                <p>Pilih dokumen dari daftar yang tersedia untuk mulai input Serial Number</p>
+                <div style="margin-top: 15px;">
+                    <label for="docnoSelect">Pilih DOC NO:</label>
+                    <select id="docnoSelect" style="margin-top: 8px;">
+                        <option value="">-- Pilih DOC NO --</option>
+                    </select>
+                </div>
+                <button id="selectDocBtn" style="margin-top: 15px;">Pilih Dokumen</button>
+            </div>
+        </div>
+
+        <!-- Tampilan 2: Input SN & Monitoring -->
+        <div id="tampilan2" class="page" style="display: none;">
+            <h1>Input Serial Number - <span id="currentDocno"></span></h1>
+            
+            <div class="master-info">
+                <p><strong>SKU:</strong> <span id="skuValue">-</span></p>
+                <p><strong>SKU Description:</strong> <span id="skuDescValue">-</span></p>
+                <p><strong>Total QTY Target:</strong> <span id="totalQtyTarget">-</span></p>
+                <p><strong>Total SN Terinput:</strong> <span id="totalSnInput">0</span></p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="totalProgressBar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="tampilan2Error" class="error" style="display: none;"></div>
+
+            <div class="trace-rows" id="traceRows">
+                <!-- Data akan diisi oleh JavaScript -->
+            </div>
+        </div>
+
+        <!-- Tampilan 3: Administrasi SN Duplikasi -->
+        <div id="tampilan3" class="page" style="display: none;">
+            <h1>Administrasi SN Duplikasi</h1>
+            
+            <div class="search-section">
+                <div style="flex: 1;">
+                    <input type="text" id="searchSnInput" placeholder="Masukkan Serial Number yang bermasalah">
+                </div>
+                <button id="searchSnBtn">Cari SN</button>
+            </div>
+
+            <div id="tampilan3Message" style="display: none;"></div>
+
+            <div id="searchResult" class="search-result" style="display: none;">
+                <h3>Data SN Ditemukan:</h3>
+                <p><strong>Serial Number:</strong> <span id="resultSn"></span></p>
+                <p><strong>DOCNO:</strong> <span id="resultDocno"></span></p>
+                <p><strong>TRACE ID:</strong> <span id="resultTraceId"></span></p>
+                <p><strong>Batch Number:</strong> <span id="resultBatch"></span></p>
+                <p><strong>Input By:</strong> <span id="resultInputBy"></span></p>
+                <p><strong>Tanggal Input:</strong> <span id="resultDate"></span></p>
+                
+                <button class="delete-btn" id="deleteSnBtn">Hapus Permanen</button>
+            </div>
+        </div>
+
+        <!-- Tampilan 4: Dashboard Monitoring -->
+        <div id="tampilan4" class="page" style="display: none;">
+            <h1>Dashboard Monitoring Keseluruhan</h1>
+            
+            <div class="global-metrics">
+                <div class="metric-card">
+                    <h3>Total QTY Target Global</h3>
+                    <div class="metric-value" id="totalQtyTargetGlobal">0</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Total SN Terinput Global</h3>
+                    <div class="metric-value" id="totalSnInputGlobal">0</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Persentase Progres Keseluruhan</h3>
+                    <div class="metric-value" id="globalPercentage">0%</div>
+                </div>
+            </div>
+
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3>Progress per DOC NO</h3>
+                    <canvas id="docProgressChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Progress per SKU</h3>
+                    <canvas id="skuProgressChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Progress per Batch</h3>
+                    <canvas id="batchProgressChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Progress per TRACE ID</h3>
+                    <canvas id="traceProgressChart"></canvas>
+                </div>
+            </div>
+
+            <div class="docno-progress" style="margin-top: 30px;">
+                <h2>Detail Progress per DOC NO</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DOC NO</th>
+                            <th>SKU</th>
+                            <th>SN Terinput</th>
+                            <th>QTY Target</th>
+                            <th>Persentase</th>
+                        </tr>
+                    </thead>
+                    <tbody id="progressTable">
+                        <!-- Data akan diisi oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tampilan 5: Admin Data Management -->
+        <div id="tampilan5" class="page" style="display: none;">
+            <h1>Manajemen Data Master</h1>
+            
+            <div class="import-section">
+                <div class="card">
+                    <h3>Impor Data dari Excel</h3>
+                    <p>Unggah file Excel dengan format yang sesuai untuk menambahkan data master baru.</p>
+                    
+                    <div class="import-actions" style="margin-top: 15px;">
+                        <input type="file" id="excelFile" accept=".xlsx, .xls">
+                        <button id="importBtn">Impor Data</button>
+                        <button id="downloadTemplateBtn">Download Template</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Data Master Saat Ini</h3>
+                    <p>Berikut adalah data master yang telah diimpor ke sistem:</p>
+                    
+                    <div class="data-preview">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>DOCNO</th>
+                                    <th>SKU</th>
+                                    <th>SKU Description</th>
+                                    <th>Jumlah TRACE ID</th>
+                                    <th>Total QTY</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="masterDataTable">
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tampilan 6: Cetak SN -->
+        <div id="tampilan6" class="page" style="display: none;">
+            <h1>Cetak Serial Number</h1>
+            
+            <div class="card">
+                <p>Pilih dokumen dan TRACE ID untuk mencetak data Serial Number</p>
+                <div style="margin-top: 15px;">
+                    <label for="printDocnoSelect">Pilih DOC NO:</label>
+                    <select id="printDocnoSelect" style="margin-top: 8px;">
+                        <option value="">-- Pilih DOC NO --</option>
+                    </select>
+                </div>
+                <div style="margin-top: 15px;">
+                    <label for="printTraceSelect">Pilih TRACE ID:</label>
+                    <select id="printTraceSelect" style="margin-top: 8px;">
+                        <option value="">-- Pilih TRACE ID --</option>
+                    </select>
+                </div>
+                <button id="printPreviewBtn" style="margin-top: 15px;">Tampilkan Data untuk Cetak</button>
+            </div>
+
+            <div id="printPreview" class="print-section" style="display: none;">
+                <div class="print-actions">
+                    <button id="printBtn" class="no-print">
+                        <span class="icon icon-print"></span>
+                        Cetak
+                    </button>
+                    <button id="exportExcelBtn" class="no-print">Export ke Excel</button>
+                </div>
+                
+                <div id="printContent">
+                    <!-- Data untuk cetak akan diisi oleh JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data simulasi untuk demo
+        const demoData = {
+            users: [
+                { username: 'admin', password: 'admin123', role: 'Admin' },
+                { username: 'operator', password: 'operator123', role: 'Operation' }
+            ],
+            masterData: {
+                'LSHASN251119001': {
+                    SKU: 'TY-W-99-10020-0248',
+                    SKUDesc: 'WL ID 10.00R20 18PR (149/146F) CB332 TT',
+                    details: [
+                        { TRACE_ID: 'TML2511190034', BatchNumber: '3325', QTY: 9 },
+                        { TRACE_ID: 'TML2511190036', BatchNumber: '3325', QTY: 10 },
+                        { TRACE_ID: 'TML2511190038', BatchNumber: '3325', QTY: 10 },
+                        { TRACE_ID: 'TML2511190040', BatchNumber: '3425', QTY: 1 },
+                        { TRACE_ID: 'TML2511190042', BatchNumber: '3425', QTY: 10 },
+                        { TRACE_ID: 'TML2511190044', BatchNumber: '3425', QTY: 10 },
+                        { TRACE_ID: 'TML2511190046', BatchNumber: '3625', QTY: 2 },
+                        { TRACE_ID: 'TML2511190048', BatchNumber: '3725', QTY: 1 },
+                        { TRACE_ID: 'TML2511190050', BatchNumber: '3825', QTY: 5 },
+                        { TRACE_ID: 'TML2511190052', BatchNumber: '3825', QTY: 10 },
+                        { TRACE_ID: 'TML2511190054', BatchNumber: '3825', QTY: 10 },
+                        { TRACE_ID: 'TML2511190056', BatchNumber: '3825', QTY: 10 },
+                        { TRACE_ID: 'TML2511190058', BatchNumber: '3825', QTY: 10 },
+                        { TRACE_ID: 'TML2511190060', BatchNumber: '3825', QTY: 10 },
+                        { TRACE_ID: 'TML2511190062', BatchNumber: '3825', QTY: 10 },
+                        { TRACE_ID: 'TML2511190064', BatchNumber: '3825', QTY: 10 },
+                        { TRACE_ID: 'TML2511190066', BatchNumber: '3825', QTY: 10 },
+                        { TRACE_ID: 'TML2511190068', BatchNumber: '3825', QTY: 10 },
+                        { TRACE_ID: 'TML2511190070', BatchNumber: '3825', QTY: 10 },
+                        { TRACE_ID: 'TML2511190072', BatchNumber: '3825', QTY: 10 },
+                        { TRACE_ID: 'TML2511190074', BatchNumber: '3825', QTY: 10 },
+                        { TRACE_ID: 'TML2511190076', BatchNumber: '3825', QTY: 10 },
+                        { TRACE_ID: 'TML2511190078', BatchNumber: '3925', QTY: 5 },
+                        { TRACE_ID: 'TML2511190080', BatchNumber: '3925', QTY: 10 },
+                        { TRACE_ID: 'TML2511190082', BatchNumber: '3925', QTY: 10 },
+                        { TRACE_ID: 'TML2511190084', BatchNumber: '3925', QTY: 10 },
+                        { TRACE_ID: 'TML2511190086', BatchNumber: '3925', QTY: 10 },
+                        { TRACE_ID: 'TML2511190088', BatchNumber: '3925', QTY: 10 },
+                        { TRACE_ID: 'TML2511190090', BatchNumber: '3925', QTY: 10 },
+                        { TRACE_ID: 'TML2511190092', BatchNumber: '3925', QTY: 10 },
+                        { TRACE_ID: 'TML2511190094', BatchNumber: '3925', QTY: 10 }
+                    ],
+                    totalQTY: 273
+                }
+            },
+            progressData: {},
+            dashboardData: {
+                totalQTYTarget: 0,
+                totalSNInput: 0,
+                globalPercentage: '0.00'
+            },
+            snRecords: [
+                // Data contoh SN yang sudah diinput
+                { Serial_Number: '5Y1007967', DOCNO: 'LSHASN251119001', TRACE_ID: 'TML2511190034', BatchNumber: '3325', inputBy: 'operator', createdAt: '2023-11-23T02:18:38' },
+                { Serial_Number: '5Y1007968', DOCNO: 'LSHASN251119001', TRACE_ID: 'TML2511190034', BatchNumber: '3325', inputBy: 'operator', createdAt: '2023-11-23T02:19:00' },
+                { Serial_Number: '5Y1007969', DOCNO: 'LSHASN251119001', TRACE_ID: 'TML2511190034', BatchNumber: '3325', inputBy: 'operator', createdAt: '2023-11-23T02:19:15' },
+                { Serial_Number: '5Y1007970', DOCNO: 'LSHASN251119001', TRACE_ID: 'TML2511190036', BatchNumber: '3325', inputBy: 'operator', createdAt: '2023-11-23T02:20:00' },
+                { Serial_Number: '5Y1007971', DOCNO: 'LSHASN251119001', TRACE_ID: 'TML2511190036', BatchNumber: '3325', inputBy: 'operator', createdAt: '2023-11-23T02:20:30' }
+            ]
+        };
+
+        // Inisialisasi progressData
+        for (const docno in demoData.masterData) {
+            demoData.progressData[docno] = {};
+            demoData.masterData[docno].details.forEach(detail => {
+                // Hitung jumlah SN yang sudah diinput untuk setiap TRACE ID
+                const snCount = demoData.snRecords.filter(record => 
+                    record.DOCNO === docno && record.TRACE_ID === detail.TRACE_ID
+                ).length;
+                
+                demoData.progressData[docno][detail.TRACE_ID] = {
+                    current: snCount,
+                    target: detail.QTY,
+                    percentage: ((snCount / detail.QTY) * 100).toFixed(2)
+                };
+            });
+        }
+
+        // State aplikasi
+        let currentUser = null;
+        let currentDocno = null;
+        let charts = {};
+
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const navigation = document.getElementById('navigation');
+        const tampilan1 = document.getElementById('tampilan1');
+        const tampilan2 = document.getElementById('tampilan2');
+        const tampilan3 = document.getElementById('tampilan3');
+        const tampilan4 = document.getElementById('tampilan4');
+        const tampilan5 = document.getElementById('tampilan5');
+        const tampilan6 = document.getElementById('tampilan6');
+
+        // Login functionality
+        document.getElementById('loginBtn').addEventListener('click', handleLogin);
+        document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+        function handleLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginError = document.getElementById('loginError');
+
+            // Validasi login
+            const user = demoData.users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                loginError.style.display = 'none';
+                showApp();
+            } else {
+                loginError.textContent = 'Login gagal. Periksa username dan password.';
+                loginError.style.display = 'block';
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            currentDocno = null;
+            hideAllPages();
+            loginScreen.style.display = 'flex';
+            navigation.style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            
+            // Hancurkan chart jika ada
+            for (const chart in charts) {
+                if (charts[chart]) {
+                    charts[chart].destroy();
+                }
+            }
+            charts = {};
+        }
+
+        function showApp() {
+            loginScreen.style.display = 'none';
+            navigation.style.display = 'block';
+            
+            // Tampilkan/hilangkan link admin berdasarkan role
+            const adminLinks = document.querySelectorAll('.admin-only');
+            adminLinks.forEach(link => {
+                link.style.display = currentUser.role === 'Admin' ? 'block' : 'none';
+            });
+            
+            // Set active navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    showPage(page);
+                    
+                    // Update active nav
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Tampilkan halaman pertama
+            showPage('tampilan1');
+            document.querySelector('.nav-link[data-page="tampilan1"]').classList.add('active');
+        }
+
+        function showPage(page) {
+            hideAllPages();
+            
+            switch(page) {
+                case 'tampilan1':
+                    showTampilan1();
+                    tampilan1.style.display = 'block';
+                    break;
+                case 'tampilan2':
+                    if (currentDocno) {
+                        showTampilan2(currentDocno);
+                        tampilan2.style.display = 'block';
+                    } else {
+                        showPage('tampilan1');
+                    }
+                    break;
+                case 'tampilan3':
+                    if (currentUser.role === 'Admin') {
+                        tampilan3.style.display = 'block';
+                    }
+                    break;
+                case 'tampilan4':
+                    showTampilan4();
+                    tampilan4.style.display = 'block';
+                    break;
+                case 'tampilan5':
+                    if (currentUser.role === 'Admin') {
+                        showTampilan5();
+                        tampilan5.style.display = 'block';
+                    }
+                    break;
+                case 'tampilan6':
+                    showTampilan6();
+                    tampilan6.style.display = 'block';
+                    break;
+            }
+        }
+
+        function hideAllPages() {
+            tampilan1.style.display = 'none';
+            tampilan2.style.display = 'none';
+            tampilan3.style.display = 'none';
+            tampilan4.style.display = 'none';
+            tampilan5.style.display = 'none';
+            tampilan6.style.display = 'none';
+        }
+
+        // Tampilan 1: Pilih Dokumen
+        function showTampilan1() {
+            const docnoSelect = document.getElementById('docnoSelect');
+            docnoSelect.innerHTML = '<option value="">-- Pilih DOC NO --</option>';
+            
+            for (const docno in demoData.masterData) {
+                const option = document.createElement('option');
+                option.value = docno;
+                option.textContent = docno;
+                docnoSelect.appendChild(option);
+            }
+            
+            document.getElementById('selectDocBtn').addEventListener('click', function() {
+                const selectedDocno = docnoSelect.value;
+                if (selectedDocno) {
+                    currentDocno = selectedDocno;
+                    showPage('tampilan2');
+                }
+            });
+        }
+
+        // Tampilan 2: Input SN & Monitoring
+        function showTampilan2(docno) {
+            document.getElementById('currentDocno').textContent = docno;
+            
+            const masterData = demoData.masterData[docno];
+            document.getElementById('skuValue').textContent = masterData.SKU;
+            document.getElementById('skuDescValue').textContent = masterData.SKUDesc;
+            document.getElementById('totalQtyTarget').textContent = masterData.totalQTY;
+            
+            // Hitung total SN yang sudah diinput untuk dokumen ini
+            let totalInput = 0;
+            for (const traceId in demoData.progressData[docno]) {
+                totalInput += demoData.progressData[docno][traceId].current;
+            }
+            document.getElementById('totalSnInput').textContent = totalInput;
+            
+            // Update progress bar
+            const progressPercentage = (totalInput / masterData.totalQTY * 100).toFixed(2);
+            document.getElementById('totalProgressBar').style.width = `${progressPercentage}%`;
+            
+            const traceRows = document.getElementById('traceRows');
+            traceRows.innerHTML = '';
+            
+            masterData.details.forEach(detail => {
+                const progress = demoData.progressData[docno][detail.TRACE_ID] || 
+                                { current: 0, target: detail.QTY, percentage: '0.00' };
+                
+                const row = document.createElement('div');
+                row.className = 'trace-row';
+                row.innerHTML = `
+                    <h3>TRACE ID: ${detail.TRACE_ID}</h3>
+                    <p><strong>Batch Number:</strong> ${detail.BatchNumber}</p>
+                    <div class="progress">${progress.current} / ${progress.target} (${progress.percentage}%)</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progress.percentage}%"></div>
+                    </div>
+                    <div class="input-group-row">
+                        <input type="text" placeholder="Masukkan Serial Number" data-trace="${detail.TRACE_ID}">
+                        <button class="submit-sn" data-trace="${detail.TRACE_ID}">Submit SN</button>
+                    </div>
+                `;
+                traceRows.appendChild(row);
+            });
+            
+            // Tambahkan event listener untuk tombol submit SN
+            document.querySelectorAll('.submit-sn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const traceId = this.getAttribute('data-trace');
+                    const input = document.querySelector(`input[data-trace="${traceId}"]`);
+                    submitSN(input.value, traceId, docno);
+                    input.value = '';
+                });
+            });
+            
+            // Juga tambahkan event listener untuk tekan Enter
+            document.querySelectorAll('input[data-trace]').forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        const traceId = this.getAttribute('data-trace');
+                        submitSN(this.value, traceId, docno);
+                        this.value = '';
+                    }
+                });
+            });
+        }
+
+        function submitSN(serialNumber, traceId, docno) {
+            const errorDiv = document.getElementById('tampilan2Error');
+            
+            if (!serialNumber) {
+                errorDiv.textContent = 'Serial Number tidak boleh kosong';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            // Cek duplikasi SN
+            const isDuplicate = demoData.snRecords.some(record => record.Serial_Number === serialNumber);
+            
+            if (isDuplicate) {
+                errorDiv.textContent = 'SN sudah ada. Hubungi Admin.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            // Simpan SN baru
+            demoData.snRecords.push({
+                Serial_Number: serialNumber,
+                DOCNO: docno,
+                TRACE_ID: traceId,
+                BatchNumber: demoData.masterData[docno].details.find(d => d.TRACE_ID === traceId).BatchNumber,
+                inputBy: currentUser.username,
+                createdAt: new Date().toISOString()
+            });
+            
+            // Update progress data
+            demoData.progressData[docno][traceId].current++;
+            const target = demoData.progressData[docno][traceId].target;
+            const percentage = (demoData.progressData[docno][traceId].current / target * 100).toFixed(2);
+            demoData.progressData[docno][traceId].percentage = percentage;
+            
+            // Update dashboard data
+            demoData.dashboardData.totalSNInput++;
+            const globalPercentage = (demoData.dashboardData.totalSNInput / demoData.dashboardData.totalQTYTarget * 100).toFixed(2);
+            demoData.dashboardData.globalPercentage = globalPercentage;
+            
+            // Tampilkan sukses
+            errorDiv.textContent = 'SN berhasil diinput!';
+            errorDiv.className = 'success';
+            errorDiv.style.display = 'block';
+            
+            // Refresh tampilan
+            setTimeout(() => {
+                showTampilan2(docno);
+                errorDiv.style.display = 'none';
+            }, 1500);
+        }
+
+        // Tampilan 3: Administrasi SN Duplikasi
+        document.getElementById('searchSnBtn').addEventListener('click', function() {
+            const serialNumber = document.getElementById('searchSnInput').value;
+            const messageDiv = document.getElementById('tampilan3Message');
+            const resultDiv = document.getElementById('searchResult');
+            
+            if (!serialNumber) {
+                messageDiv.textContent = 'Masukkan Serial Number terlebih dahulu';
+                messageDiv.className = 'error';
+                messageDiv.style.display = 'block';
+                resultDiv.style.display = 'none';
+                return;
+            }
+            
+            const record = demoData.snRecords.find(r => r.Serial_Number === serialNumber);
+            
+            if (record) {
+                document.getElementById('resultSn').textContent = record.Serial_Number;
+                document.getElementById('resultDocno').textContent = record.DOCNO;
+                document.getElementById('resultTraceId').textContent = record.TRACE_ID;
+                document.getElementById('resultBatch').textContent = record.BatchNumber;
+                document.getElementById('resultInputBy').textContent = record.inputBy;
+                document.getElementById('resultDate').textContent = new Date(record.createdAt).toLocaleString();
+                
+                messageDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+            } else {
+                messageDiv.textContent = 'SN tidak ditemukan';
+                messageDiv.className = 'error';
+                messageDiv.style.display = 'block';
+                resultDiv.style.display = 'none';
+            }
+        });
+
+        document.getElementById('deleteSnBtn').addEventListener('click', function() {
+            const serialNumber = document.getElementById('searchSnInput').value;
+            const messageDiv = document.getElementById('tampilan3Message');
+            const resultDiv = document.getElementById('searchResult');
+            
+            if (confirm('Yakin hapus SN ini secara permanen?')) {
+                // Hapus dari data simulasi
+                const index = demoData.snRecords.findIndex(r => r.Serial_Number === serialNumber);
+                if (index !== -1) {
+                    const record = demoData.snRecords[index];
+                    demoData.snRecords.splice(index, 1);
+                    
+                    // Update progress data
+                    demoData.progressData[record.DOCNO][record.TRACE_ID].current--;
+                    const target = demoData.progressData[record.DOCNO][record.TRACE_ID].target;
+                    const percentage = (demoData.progressData[record.DOCNO][record.TRACE_ID].current / target * 100).toFixed(2);
+                    demoData.progressData[record.DOCNO][record.TRACE_ID].percentage = percentage;
+                    
+                    // Update dashboard data
+                    demoData.dashboardData.totalSNInput--;
+                    const globalPercentage = (demoData.dashboardData.totalSNInput / demoData.dashboardData.totalQTYTarget * 100).toFixed(2);
+                    demoData.dashboardData.globalPercentage = globalPercentage;
+                    
+                    messageDiv.textContent = 'SN berhasil dihapus';
+                    messageDiv.className = 'success';
+                    messageDiv.style.display = 'block';
+                    resultDiv.style.display = 'none';
+                    document.getElementById('searchSnInput').value = '';
+                }
+            }
+        });
+
+        // Tampilan 4: Dashboard Monitoring
+        function showTampilan4() {
+            // Hitung total QTY target
+            let totalQTYTarget = 0;
+            for (const docno in demoData.masterData) {
+                totalQTYTarget += demoData.masterData[docno].totalQTY;
+            }
+            demoData.dashboardData.totalQTYTarget = totalQTYTarget;
+            
+            document.getElementById('totalQtyTargetGlobal').textContent = totalQTYTarget.toLocaleString();
+            document.getElementById('totalSnInputGlobal').textContent = demoData.dashboardData.totalSNInput.toLocaleString();
+            document.getElementById('globalPercentage').textContent = demoData.dashboardData.globalPercentage + '%';
+            
+            // Update tabel progress
+            const progressTable = document.getElementById('progressTable');
+            progressTable.innerHTML = '';
+            
+            for (const docno in demoData.masterData) {
+                const master = demoData.masterData[docno];
+                let totalInput = 0;
+                for (const traceId in demoData.progressData[docno]) {
+                    totalInput += demoData.progressData[docno][traceId].current;
+                }
+                const percentage = ((totalInput / master.totalQTY) * 100).toFixed(2);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${docno}</td>
+                    <td>${master.SKU}</td>
+                    <td>${totalInput}</td>
+                    <td>${master.totalQTY}</td>
+                    <td>${percentage}%</td>
+                `;
+                progressTable.appendChild(row);
+            }
+            
+            // Buat chart
+            createCharts();
+        }
+
+        function createCharts() {
+            // Data untuk chart
+            const docLabels = [];
+            const docData = [];
+            const docColors = [];
+            
+            const skuLabels = [];
+            const skuData = [];
+            const skuColors = [];
+            
+            const batchLabels = [];
+            const batchData = [];
+            const batchColors = [];
+            
+            const traceLabels = [];
+            const traceData = [];
+            const traceColors = [];
+            
+            // Siapkan data untuk chart DOC NO
+            for (const docno in demoData.masterData) {
+                const master = demoData.masterData[docno];
+                let totalInput = 0;
+                for (const traceId in demoData.progressData[docno]) {
+                    totalInput += demoData.progressData[docno][traceId].current;
+                }
+                
+                docLabels.push(docno);
+                docData.push({
+                    current: totalInput,
+                    target: master.totalQTY,
+                    percentage: ((totalInput / master.totalQTY) * 100).toFixed(2)
+                });
+                docColors.push(getRandomColor());
+            }
+            
+            // Siapkan data untuk chart SKU
+            const skuMap = {};
+            for (const docno in demoData.masterData) {
+                const master = demoData.masterData[docno];
+                let totalInput = 0;
+                for (const traceId in demoData.progressData[docno]) {
+                    totalInput += demoData.progressData[docno][traceId].current;
+                }
+                
+                if (!skuMap[master.SKU]) {
+                    skuMap[master.SKU] = {
+                        current: 0,
+                        target: 0
+                    };
+                }
+                skuMap[master.SKU].current += totalInput;
+                skuMap[master.SKU].target += master.totalQTY;
+            }
+            
+            for (const sku in skuMap) {
+                skuLabels.push(sku);
+                skuData.push({
+                    current: skuMap[sku].current,
+                    target: skuMap[sku].target,
+                    percentage: ((skuMap[sku].current / skuMap[sku].target) * 100).toFixed(2)
+                });
+                skuColors.push(getRandomColor());
+            }
+            
+            // Siapkan data untuk chart Batch
+            const batchMap = {};
+            for (const docno in demoData.masterData) {
+                const master = demoData.masterData[docno];
+                master.details.forEach(detail => {
+                    const progress = demoData.progressData[docno][detail.TRACE_ID];
+                    if (!batchMap[detail.BatchNumber]) {
+                        batchMap[detail.BatchNumber] = {
+                            current: 0,
+                            target: 0
+                        };
+                    }
+                    batchMap[detail.BatchNumber].current += progress.current;
+                    batchMap[detail.BatchNumber].target += detail.QTY;
+                });
+            }
+            
+            for (const batch in batchMap) {
+                batchLabels.push(batch);
+                batchData.push({
+                    current: batchMap[batch].current,
+                    target: batchMap[batch].target,
+                    percentage: ((batchMap[batch].current / batchMap[batch].target) * 100).toFixed(2)
+                });
+                batchColors.push(getRandomColor());
+            }
+            
+            // Siapkan data untuk chart TRACE ID (hanya 10 pertama untuk menghindari overload)
+            let traceCount = 0;
+            for (const docno in demoData.masterData) {
+                const master = demoData.masterData[docno];
+                for (const traceId in demoData.progressData[docno]) {
+                    if (traceCount >= 10) break;
+                    
+                    const progress = demoData.progressData[docno][traceId];
+                    traceLabels.push(traceId);
+                    traceData.push({
+                        current: progress.current,
+                        target: progress.target,
+                        percentage: progress.percentage
+                    });
+                    traceColors.push(getRandomColor());
+                    traceCount++;
+                }
+                if (traceCount >= 10) break;
+            }
+            
+            // Buat chart DOC NO
+            const docCtx = document.getElementById('docProgressChart').getContext('2d');
+            if (charts.docProgressChart) charts.docProgressChart.destroy();
+            charts.docProgressChart = new Chart(docCtx, {
+                type: 'bar',
+                data: {
+                    labels: docLabels,
+                    datasets: [{
+                        label: 'SN Terinput',
+                        data: docData.map(d => d.current),
+                        backgroundColor: 'rgba(211, 47, 47, 0.7)',
+                        borderColor: 'rgba(211, 47, 47, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'QTY Target',
+                        data: docData.map(d => d.target),
+                        backgroundColor: 'rgba(189, 189, 189, 0.7)',
+                        borderColor: 'rgba(189, 189, 189, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Jumlah'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Buat chart SKU
+            const skuCtx = document.getElementById('skuProgressChart').getContext('2d');
+            if (charts.skuProgressChart) charts.skuProgressChart.destroy();
+            charts.skuProgressChart = new Chart(skuCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: skuLabels,
+                    datasets: [{
+                        data: skuData.map(d => d.percentage),
+                        backgroundColor: skuColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const index = context.dataIndex;
+                                    return `${skuLabels[index]}: ${skuData[index].current}/${skuData[index].target} (${skuData[index].percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Buat chart Batch
+            const batchCtx = document.getElementById('batchProgressChart').getContext('2d');
+            if (charts.batchProgressChart) charts.batchProgressChart.destroy();
+            charts.batchProgressChart = new Chart(batchCtx, {
+                type: 'pie',
+                data: {
+                    labels: batchLabels,
+                    datasets: [{
+                        data: batchData.map(d => d.percentage),
+                        backgroundColor: batchColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const index = context.dataIndex;
+                                    return `${batchLabels[index]}: ${batchData[index].current}/${batchData[index].target} (${batchData[index].percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Buat chart TRACE ID
+            const traceCtx = document.getElementById('traceProgressChart').getContext('2d');
+            if (charts.traceProgressChart) charts.traceProgressChart.destroy();
+            charts.traceProgressChart = new Chart(traceCtx, {
+                type: 'bar',
+                data: {
+                    labels: traceLabels,
+                    datasets: [{
+                        label: 'Progress (%)',
+                        data: traceData.map(d => d.percentage),
+                        backgroundColor: traceColors,
+                        borderColor: traceColors.map(c => c.replace('0.7', '1')),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Progress (%)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Tampilan 5: Admin Data Management
+        function showTampilan5() {
+            // Update tabel data master
+            const masterDataTable = document.getElementById('masterDataTable');
+            masterDataTable.innerHTML = '';
+            
+            for (const docno in demoData.masterData) {
+                const master = demoData.masterData[docno];
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${docno}</td>
+                    <td>${master.SKU}</td>
+                    <td>${master.SKUDesc}</td>
+                    <td>${master.details.length}</td>
+                    <td>${master.totalQTY}</td>
+                    <td>
+                        <button class="view-details-btn" data-docno="${docno}">Lihat Detail</button>
+                        <button class="delete-doc-btn" data-docno="${docno}" style="background: var(--error-color); margin-left: 5px;">Hapus</button>
+                    </td>
+                `;
+                masterDataTable.appendChild(row);
+            }
+            
+            // Event listener untuk tombol impor
+            document.getElementById('importBtn').addEventListener('click', function() {
+                const fileInput = document.getElementById('excelFile');
+                if (fileInput.files.length === 0) {
+                    alert('Pilih file Excel terlebih dahulu');
+                    return;
+                }
+                
+                // Simulasi impor data
+                alert('Data berhasil diimpor! (Simulasi)');
+                fileInput.value = '';
+                showTampilan5(); // Refresh tampilan
+            });
+            
+            // Event listener untuk download template
+            document.getElementById('downloadTemplateBtn').addEventListener('click', function() {
+                alert('Template Excel berhasil diunduh! (Simulasi)');
+            });
+        }
+
+        // Tampilan 6: Cetak SN
+        function showTampilan6() {
+            // Update dropdown DOC NO
+            const printDocnoSelect = document.getElementById('printDocnoSelect');
+            printDocnoSelect.innerHTML = '<option value="">-- Pilih DOC NO --</option>';
+            
+            for (const docno in demoData.masterData) {
+                const option = document.createElement('option');
+                option.value = docno;
+                option.textContent = docno;
+                printDocnoSelect.appendChild(option);
+            }
+            
+            // Update dropdown TRACE ID ketika DOC NO dipilih
+            printDocnoSelect.addEventListener('change', function() {
+                const selectedDocno = this.value;
+                const printTraceSelect = document.getElementById('printTraceSelect');
+                printTraceSelect.innerHTML = '<option value="">-- Pilih TRACE ID --</option>';
+                
+                if (selectedDocno) {
+                    const masterData = demoData.masterData[selectedDocno];
+                    masterData.details.forEach(detail => {
+                        const option = document.createElement('option');
+                        option.value = detail.TRACE_ID;
+                        option.textContent = detail.TRACE_ID;
+                        printTraceSelect.appendChild(option);
+                    });
+                }
+            });
+            
+            // Event listener untuk tombol preview cetak
+            document.getElementById('printPreviewBtn').addEventListener('click', function() {
+                const selectedDocno = printDocnoSelect.value;
+                const selectedTraceId = printTraceSelect.value;
+                
+                if (!selectedDocno || !selectedTraceId) {
+                    alert('Pilih DOC NO dan TRACE ID terlebih dahulu');
+                    return;
+                }
+                
+                showPrintPreview(selectedDocno, selectedTraceId);
+            });
+            
+            // Event listener untuk tombol cetak
+            document.getElementById('printBtn').addEventListener('click', function() {
+                window.print();
+            });
+            
+            // Event listener untuk tombol export Excel
+            document.getElementById('exportExcelBtn').addEventListener('click', function() {
+                alert('Data berhasil diexport ke Excel! (Simulasi)');
+            });
+        }
+
+        function showPrintPreview(docno, traceId) {
+            const printPreview = document.getElementById('printPreview');
+            const printContent = document.getElementById('printContent');
+            
+            // Ambil data master
+            const masterData = demoData.masterData[docno];
+            const traceDetail = masterData.details.find(d => d.TRACE_ID === traceId);
+            
+            // Ambil data SN yang sudah diinput untuk TRACE ID ini
+            const snRecords = demoData.snRecords.filter(record => 
+                record.DOCNO === docno && record.TRACE_ID === traceId
+            );
+            
+            // Buat konten untuk cetak
+            printContent.innerHTML = `
+                <h2>Data Serial Number - ${docno}</h2>
+                <div style="margin-bottom: 20px;">
+                    <p><strong>TRACE ID:</strong> ${traceId}</p>
+                    <p><strong>Batch Number:</strong> ${traceDetail.BatchNumber}</p>
+                    <p><strong>SKU:</strong> ${masterData.SKU}</p>
+                    <p><strong>SKU Description:</strong> ${masterData.SKUDesc}</p>
+                    <p><strong>QTY Target:</strong> ${traceDetail.QTY}</p>
+                    <p><strong>SN Terinput:</strong> ${snRecords.length}</p>
+                </div>
+                
+                <table class="print-table">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Serial Number</th>
+                            <th>Tanggal Input</th>
+                            <th>Input By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${snRecords.map((record, index) => `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${record.Serial_Number}</td>
+                                <td>${new Date(record.createdAt).toLocaleString()}</td>
+                                <td>${record.inputBy}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            printPreview.style.display = 'block';
+        }
+
+        // Fungsi utilitas
+        function getRandomColor() {
+            const letters = '0123456789ABCDEF';
+            let color = '#';
+            for (let i = 0; i < 6; i++) {
+                color += letters[Math.floor(Math.random() * 16)];
+            }
+            return color + '7'; // Tambah transparansi
+        }
+
+        // Inisialisasi dashboard data
+        function initializeDashboardData() {
+            let totalQTYTarget = 0;
+            for (const docno in demoData.masterData) {
+                totalQTYTarget += demoData.masterData[docno].totalQTY;
+            }
+            demoData.dashboardData.totalQTYTarget = totalQTYTarget;
+            demoData.dashboardData.globalPercentage = (demoData.dashboardData.totalSNInput / totalQTYTarget * 100).toFixed(2);
+        }
+
+        // Panggil inisialisasi saat halaman dimuat
+        initializeDashboardData();
+    </script>
+</body>
+</html>
